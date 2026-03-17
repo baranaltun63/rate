@@ -1,22 +1,19 @@
 export default function handler(req, res) {
-    const { user, target } = req.query;
+    const user = req.query.user || "Jemand";
+    const target = req.query.target;
+    const subject = (target && target !== "" && target !== "${1}") ? target.replace('@', '') : user;
     
-    // Ziel bestimmen (entweder markiert oder man selbst)
-    const subject = target ? target.replace('@', '') : (user || "Jemand");
-    
-    // Festes Ergebnis pro Tag generieren
+    // Festes Ergebnis für heute (Gedächtnis-Logik)
     const date = new Date().toISOString().slice(0, 10);
-    const seed = subject.toLowerCase() + date + "rate-final-v3"; 
-    
+    const seed = subject.toLowerCase() + date + "rate-v10"; 
     let hash = 0;
     for (let i = 0; i < seed.length; i++) {
         hash = seed.charCodeAt(i) + ((hash << 5) - hash);
     }
     
-    // Berechnet Wert zwischen 10 (1,0) und 100 (10,0)
     const rawScore = Math.abs(hash % 91) + 10;
     const score = (rawScore / 10).toFixed(1).replace('.', ','); 
     
-    // Exakte Ausgabe wie gewünscht
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.status(200).send(`${subject} bekommt brüderlich eine ${score}. Gänsegans.`);
 }
